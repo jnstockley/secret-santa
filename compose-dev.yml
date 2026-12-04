@@ -8,12 +8,10 @@ services:
     container_name: secret-santa-dev
     env_file:
       - .env
-    # Add ports if needed
-    # ports:
-    #   - '0.0.0.0:5001:5000'
     volumes:
       - ./logs:/app/logs
-    restart: unless-stopped
+      - ./data:/app/data
+    restart: on-failure
     develop:
       watch:
         - action: rebuild
