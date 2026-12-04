@@ -1,4 +1,3 @@
-import csv
 import json
 import os
 import subprocess
@@ -9,22 +8,24 @@ import pytest
 
 
 @pytest.fixture
-def run_draw(tmp_path):
+def run_draw(tmp_path, write_participants):
     project_dir = Path(__file__).resolve().parents[1]
 
     def run(participants, households, *, absolute_csv_path=False):
-        csv_path = tmp_path / "participants.csv"
-        with csv_path.open("w", newline="") as csv_file:
-            writer = csv.writer(csv_file)
-            writer.writerow(
-                ["First Name", "Last Name", "Email"]
-                + [f"Amazon link to Gift #{i} ($30 max)" for i in range(1, 4)]
-            )
-            for first, last, email in participants:
-                writer.writerow([first, last, email, "gift 1", "gift 2", "gift 3"])
+        csv_path = write_participants(participants)
 
         return subprocess.run(
-            [sys.executable, str(project_dir / "src" / "main.py")],
+            [
+                sys.executable,
+                "-c",
+                (
+                    "import runpy, sys; from unittest.mock import patch\n"
+                    "with patch('socket.create_connection', "
+                    "side_effect=AssertionError('Network connections are disabled in tests')):\n"
+                    "    runpy.run_path(sys.argv[1], run_name='__main__')"
+                ),
+                str(project_dir / "src" / "main.py"),
+            ],
             cwd=tmp_path,
             env={
                 **os.environ,
@@ -33,6 +34,7 @@ def run_draw(tmp_path):
                 ),
                 "INTERACTIVE_MODE": "false",
                 "DRY_RUN": "true",
+                "PYTHON_DOTENV_DISABLED": "1",
                 "FILE_PATH": str(csv_path) if absolute_csv_path else csv_path.name,
                 "LOG_DIR": str(tmp_path),
                 "LOG_LEVEL": "ERROR",
