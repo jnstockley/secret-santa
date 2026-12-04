@@ -147,7 +147,7 @@ def send_email(secret_santa, debug):
     password = os.getenv("SMTP_PASSWORD")
     message = MIMEMultipart("alternative")
     current_year = datetime.datetime.now(tz=ZoneInfo("America/Chicago")).year
-    message["Subject"] = f"Your Secret Santa has Arrived for {current_year}!"
+    message["Subject"] = f"Your Secret Santa has arrived for {current_year}!"
     message["From"] = sender_email
     message["To"] = receiver_email
 
@@ -158,12 +158,13 @@ def send_email(secret_santa, debug):
     text = f"""
     Hello {secret_santa["Gifter"]["Name"]},
     You are shopping for {secret_santa["Giftee"]["Name"]}.
-    There requested gists are
+    Here are the gifts they requested.
     1. {secret_santa["Giftee"]["Gifts"][0]}
     2. {secret_santa["Giftee"]["Gifts"][1]}
     3. {secret_santa["Giftee"]["Gifts"][2]}
     Please let me know if you have any questions.
-    Love, Jack
+    Love,
+    Jack
     """
 
     html = f"""\
@@ -171,13 +172,14 @@ def send_email(secret_santa, debug):
         <body>
             <p> Hello {secret_santa["Gifter"]["Name"]},<br>
                 You are shopping for {secret_santa["Giftee"]["Name"]}.<br>
-                There requested gifts are<br><br>
+                Here are the gifts they requested.<br><br>
                 1. <a href={secret_santa["Giftee"]["Gifts"][0]}>{secret_santa["Giftee"]["Gifts"][0]}</a><br>
                 2. <a href={secret_santa["Giftee"]["Gifts"][1]}>{secret_santa["Giftee"]["Gifts"][1]}</a><br> 
                 3. <a href={secret_santa["Giftee"]["Gifts"][2]}>{secret_santa["Giftee"]["Gifts"][2]}</a><br> 
                 <br>
                 Please let me know if you have any questions.<br>
-                Love, Jack
+                Love,<br>
+                Jack
             </p>
         </body>
     </html>
@@ -203,7 +205,6 @@ def writer(secret_santa):
         convert_file.write(json.dumps(secret_santa, indent=4))
 
 
-# Main function that runs the program
 def main():
     household_by_email = parse_households(os.getenv("HOUSEHOLDS", ""))
     interactive_mode: bool = os.getenv("INTERACTIVE_MODE", str(True)).lower() == "true"
@@ -213,15 +214,15 @@ def main():
         logger.info("Running in non-interactive mode")
         debug: bool = os.getenv("DRY_RUN", str(True)).lower() == "true"
         csv_file = os.getenv("FILE_PATH", "secret_santa.csv")
-        logger.info(f"CSV File Path: {csv_file}")
-        logger.info(f"Debug Mode: {debug}")
+        logger.info(f"CSV file path: {csv_file}")
+        logger.info(f"Debug mode: {debug}")
     else:
-        csv_file = input("Provide Full path to CSV file: ")
+        csv_file = input("Enter the full path to the CSV file: ")
         debug_question = input("Enable debug mode (Y/n): ")
         if debug_question.lower() == "no" or debug_question.lower() == "n":
             debug = False
 
-    # specify columns with datatypes for pandas
+    # Specify the column types for pandas.
     columns = {
         "First Name": str,
         "Last Name": str,
