@@ -28,6 +28,25 @@
     - shfmt
     - node (npx/dclint)
 
+## Household exclusions
+
+To prevent people in the same household from drawing each other, set `HOUSEHOLDS`
+in your `.env` file. Give each household its own JSON list of email addresses from
+the participant CSV.
+
+```dotenv
+HOUSEHOLDS='[["alex@example.com","jamie@example.com"],["lee@example.com","sam@example.com"]]'
+```
+
+Email comparisons ignore case and surrounding whitespace. Leave the variable unset,
+blank, or set to `[]` if you have no households to configure. Participants who share
+a last name can draw each other if they belong to different households or have no
+household listed. Self-matches are always excluded.
+
+An email address can appear in only one household. If the configuration is invalid
+or no complete draw is possible, the program exits with an error before writing
+assignments or sending email.
+
 ## TODO
 - [X] Handle GitHub pre-release
 - [X] Update PYTHONPATH with src folder
