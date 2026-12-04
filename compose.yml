@@ -4,10 +4,15 @@ name: Secret Santa Project
 services:
   secret-santa:
     image: jnstockley/secret-santa:latest
-    # Set the image to <DOCKER_USERNAME>/<REPO_NAME>.
     container_name: secret-santa
+    environment:
+      - INTERACTIVE_MODE=false
+      - DRY_RUN=true
+      - LOG_LEVEL=INFO
+      - LOG_DIR=logs
     env_file:
       - .env
     volumes:
       - ./logs:/app/logs
-    restart: unless-stopped
+      - ./data:/app/data
+    restart: on-failure
