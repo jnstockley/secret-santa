@@ -13,17 +13,17 @@ jobs:
     environment: sync
     name: Sync
     permissions:
-      id-token: write  # required for OIDC authentication with Infisical
+      id-token: write  # Required for OIDC authentication with Infisical.
 
     steps:
-      - name: Checkout target repo
+      - name: Check out the target repository
         uses: actions/checkout@v7
         with:
           ref: 'dev'
           token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 0
 
-      - name: Fetch external repo and create sync branch
+      - name: Fetch the external repository and prepare the sync branch
         id: sync
         run: |
           git config user.name "github-actions[bot]"
@@ -38,7 +38,7 @@ jobs:
             echo "has_changes=true" >> $GITHUB_OUTPUT
             # Merge external main into current branch, allowing conflicts
             git merge external/main --allow-unrelated-histories --no-commit -m "Pull changes from python-starter" || true
-            # Stage all files including those with conflicts
+            # Stage all files, including those with conflicts.
             git add -A
             git commit -m "Pull changes from python-starter" || true
           fi
@@ -53,7 +53,7 @@ jobs:
           env-slug: "prod"
 
 
-      - name: Create Pull Request if differences exist
+      - name: Create a pull request if changes exist
         if: steps.sync.outputs.has_changes == 'true'
         uses: peter-evans/create-pull-request@v8
         with:

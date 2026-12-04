@@ -37,13 +37,14 @@ def test_send_email_uses_tls_and_includes_giftee_and_wishlist(app, smtp, assignm
     message = Parser(policy=policy.default).parsestr(payload)
     assert message["From"] == sender
     assert message["To"] == recipient
-    assert message["Subject"].startswith("Your Secret Santa has Arrived for ")
+    assert message["Subject"].startswith("Your Secret Santa has arrived for ")
     parts = list(message.iter_parts())
     assert [part.get_content_type() for part in parts] == ["text/plain", "text/html"]
     for part in parts:
         body = part.get_content()
         assert "Alice Lee" in body
         assert "Bob Lee" in body
+        assert "Here are the gifts they requested." in body
         assert all(gift in body for gift in assignment["Giftee"]["Gifts"])
 
 

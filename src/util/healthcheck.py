@@ -4,5 +4,5 @@ from util.logging import logger
 
 
 def healthcheck() -> bool:
-    logger.info("Healthcheck passed!")
+    logger.info("Health check passed!")
     sys.exit(0)
