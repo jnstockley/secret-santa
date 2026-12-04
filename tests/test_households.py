@@ -12,8 +12,9 @@ import pytest
 def run_draw(tmp_path):
     project_dir = Path(__file__).resolve().parents[1]
 
-    def run(participants, households):
-        with (tmp_path / "participants.csv").open("w", newline="") as csv_file:
+    def run(participants, households, *, absolute_csv_path=False):
+        csv_path = tmp_path / "participants.csv"
+        with csv_path.open("w", newline="") as csv_file:
             writer = csv.writer(csv_file)
             writer.writerow(
                 ["First Name", "Last Name", "Email"]
@@ -32,7 +33,7 @@ def run_draw(tmp_path):
                 ),
                 "INTERACTIVE_MODE": "false",
                 "DRY_RUN": "true",
-                "FILE_PATH": "participants.csv",
+                "FILE_PATH": str(csv_path) if absolute_csv_path else csv_path.name,
                 "LOG_DIR": str(tmp_path),
                 "LOG_LEVEL": "ERROR",
                 "HOUSEHOLDS": households,
@@ -74,10 +75,14 @@ def test_draw_excludes_household_members_but_allows_shared_surnames(run_draw, tm
     }
 
 
-def test_people_with_same_surname_can_match_without_households(run_draw, tmp_path):
+@pytest.mark.parametrize("absolute_csv_path", [False, True])
+def test_people_with_same_surname_can_match_without_households(
+    run_draw, tmp_path, absolute_csv_path
+):
     result = run_draw(
         [("Alice", "Lee", "alice@example.com"), ("Bob", "Lee", "bob@example.com")],
         "",
+        absolute_csv_path=absolute_csv_path,
     )
 
     assert result.returncode == 0, result.stderr

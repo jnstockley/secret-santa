@@ -7,6 +7,7 @@ import sys
 from collections import deque
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -231,7 +232,7 @@ def main():
     }
 
     people = pd.read_csv(
-        f"./{csv_file}", usecols=list(columns.keys()), dtype=columns
+        Path(csv_file), usecols=list(columns.keys()), dtype=columns
     ).to_dict(orient="records")
 
     secret_santa = matcher(people, household_by_email=household_by_email)
