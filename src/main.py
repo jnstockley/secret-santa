@@ -200,8 +200,8 @@ def send_email(secret_santa, debug):
         logger.info(text)
 
 
-def writer(secret_santa):
-    with open("secret-santa.json", "w") as convert_file:
+def writer(secret_santa, output_path):
+    with output_path.open("w", encoding="utf-8") as convert_file:
         convert_file.write(json.dumps(secret_santa, indent=4))
 
 
@@ -232,12 +232,13 @@ def main():
         "Amazon link to Gift #3 ($30 max)": str,
     }
 
-    people = pd.read_csv(
-        Path(csv_file), usecols=list(columns.keys()), dtype=columns
-    ).to_dict(orient="records")
+    csv_path = Path(csv_file)
+    people = pd.read_csv(csv_path, usecols=list(columns.keys()), dtype=columns).to_dict(
+        orient="records"
+    )
 
     secret_santa = matcher(people, household_by_email=household_by_email)
-    writer(secret_santa)
+    writer(secret_santa, csv_path.with_name("secret-santa.json"))
     for i in range(len(secret_santa)):
         send_email(secret_santa[i], debug)
 

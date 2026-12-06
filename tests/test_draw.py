@@ -10,6 +10,9 @@ def test_draw_writes_assignments_and_routes_each_email_to_its_gifter(
     csv_path = write_participants(
         [("Alice", "Lee", "alice@example.test"), ("Bob", "Lee", "bob@example.test")]
     )
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    csv_path = csv_path.rename(data_dir / csv_path.name)
     monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("HOUSEHOLDS", raising=False)
     monkeypatch.setenv("INTERACTIVE_MODE", str(interactive))
@@ -17,12 +20,12 @@ def test_draw_writes_assignments_and_routes_each_email_to_its_gifter(
         answers = iter([str(csv_path), "no"])
         monkeypatch.setattr("builtins.input", lambda prompt: next(answers))
     else:
-        monkeypatch.setenv("FILE_PATH", str(csv_path))
+        monkeypatch.setenv("FILE_PATH", str(csv_path.relative_to(tmp_path)))
         monkeypatch.setenv("DRY_RUN", "false")
 
     app.main()
 
-    assignments = json.loads((tmp_path / "secret-santa.json").read_text())
+    assignments = json.loads((data_dir / "secret-santa.json").read_text())
     giftee_by_email = {
         item["Gifter"]["Email"]: item["Giftee"]["Name"] for item in assignments
     }
